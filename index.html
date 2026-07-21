@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#07070A;
+    --ink-soft:#120A1C;
+    --ink-photo:#050912;
+    --paper:#FAF6EC;
+    --paper-dim:#EAE3D4;
+    --pure:#FFFFFF;
+    --line: rgba(250,246,236,0.16);
+    --line-soft: rgba(7,7,10,0.14);
+    --coral:#FF3B3B;
+    --mustard:#FFB300;
+    --teal:#2F6BFF;
+    --accent: var(--coral);
+    --shadow-hard: 8px 8px 0 var(--accent);
+    --serif: 'Fraunces', serif;
+    --sans: 'Space Grotesk', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0; padding-top:7px;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;}
+  img{max-width:100%; display:block;}
+
+  ::selection{ background:var(--accent); color:var(--ink); }
+
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  /* ---------- Progress rail ---------- */
+  .progress-rail{
+    position:fixed; top:0; left:0; width:100%; height:7px;
+    background:var(--pure); z-index:500;
+    border-bottom:2px solid var(--ink);
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:var(--accent);
+    transition:background .4s ease;
+  }
+
+  /* ---------- Sidenav (desktop) ---------- */
+  .sidenav{
+    position:fixed; left:0; top:7px; bottom:0; width:104px;
+    display:none; flex-direction:column; align-items:center;
+    justify-content:space-between;
+    padding:28px 0 22px;
+    border-right:3px solid var(--pure);
+    z-index:400;
+    background:var(--ink);
+  }
+  .sidenav .logo{
+    font-family:var(--serif); font-weight:800; font-size:1.4rem;
+    letter-spacing:0.02em;
+  }
+  .sidenav .dots{
+    list-style:none; margin:0; padding:0;
+    display:flex; flex-direction:column; gap:26px;
+    align-items:center;
+  }
+  .sidenav .dots li{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer;
+  }
+  .sidenav .dots button{
+    background:none; border:none; color:inherit; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    padding:0; font-family:var(--mono); font-size:0.62rem;
+    letter-spacing:0.08em; text-transform:uppercase;
+    color:rgba(250,246,236,0.45);
+    writing-mode:vertical-rl;
+    transition:color .3s ease;
+  }
+  .sidenav .dot{
+    width:10px; height:10px; border-radius:50%;
+    background:rgba(250,246,236,0.3);
+    writing-mode:horizontal-tb;
+    transition:background .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .sidenav li.active button{ color:var(--paper); }
+  .sidenav li.active .dot{
+    background:var(--accent);
+    box-shadow:0 0 0 3px var(--ink), 0 0 0 6px var(--accent);
+    transform:scale(1.3);
+  }
+  .sidenav .social-mini{
+    display:flex; flex-direction:column; gap:14px;
+    font-family:var(--mono); font-size:0.6rem;
+    letter-spacing:0.06em;
+  }
+  .sidenav .social-mini a{
+    writing-mode:vertical-rl; text-decoration:none;
+    color:rgba(250,246,236,0.45); transition:color .25s ease;
+  }
+  .sidenav .social-mini a:hover{ color:var(--accent); }
+
+  /* ---------- Topbar (mobile) ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:400;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px;
+    background:var(--ink);
+    border-bottom:3px solid var(--pure);
+  }
+  .topbar .logo{ font-family:var(--serif); font-weight:800; font-size:1.2rem; }
+  .topbar nav{
+    display:flex; gap:18px; overflow-x:auto;
+    font-family:var(--mono); font-size:0.68rem; text-transform:uppercase;
+    letter-spacing:0.07em;
+  }
+  .topbar nav a{
+    text-decoration:none; white-space:nowrap;
+    color:rgba(250,246,236,0.55); padding-bottom:4px;
+    border-bottom:3px solid transparent;
+    transition:color .25s ease, border-color .25s ease;
+  }
+  .topbar nav a.active{ color:var(--paper); border-color:var(--accent); }
+
+  /* ---------- Layout shell ---------- */
+  main{ margin-left:0; }
+  @media (min-width:901px){
+    .sidenav{ display:flex; }
+    .topbar{ display:none; }
+    main{ margin-left:104px; }
+  }
+
+  section{
+    padding:120px 8vw;
+    scroll-margin-top:20px;
+    border-bottom:5px solid var(--pure);
+  }
+  @media (max-width:640px){ section{ padding:80px 6vw; } }
+
+  .eyebrow{
+    display:inline-block;
+    font-family:var(--mono); text-transform:uppercase; font-weight:500;
+    font-size:0.72rem; letter-spacing:0.1em;
+    color:var(--ink); background:var(--accent);
+    padding:6px 14px; border-radius:100px;
+    margin:0 0 22px; transition:background .4s ease;
+  }
+
+  /* ---------- Hero ---------- */
+  #hero{
+    min-height:100svh; display:flex; flex-direction:column;
+    justify-content:center; border-bottom:5px solid var(--pure);
+    position:relative; overflow:hidden;
+  }
+  #hero::before{
+    content:''; position:absolute; top:-30%; right:-15%;
+    width:60vw; height:60vw; max-width:800px; max-height:800px;
+    background:conic-gradient(from 90deg, var(--coral), var(--mustard), var(--teal), var(--coral));
+    filter:blur(90px); opacity:0.35; border-radius:50%;
+    pointer-events:none;
+  }
+  .hero-kicker{
+    position:relative; z-index:1;
+    font-family:var(--mono); font-weight:500; font-size:0.78rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--ink); background:var(--pure);
+    display:inline-block; padding:6px 14px; border-radius:100px;
+    margin-bottom:26px; width:fit-content;
+  }
+  h1.hero-name{
+    position:relative; z-index:1;
+    font-family:var(--serif); font-weight:800;
+    font-size:clamp(3.2rem, 11vw, 9rem);
+    line-height:0.9; letter-spacing:-0.02em; margin:0 0 30px;
+  }
+  .hero-role{
+    position:relative; z-index:1;
+    font-family:var(--sans); font-weight:600;
+    font-size:clamp(1.3rem, 3vw, 2.1rem);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    margin-bottom:34px;
+  }
+  .hero-role .word{
+    color:var(--ink); background:var(--accent); transition:background .4s ease;
+    padding:4px 14px; border-radius:6px; font-weight:700;
+    box-shadow:5px 5px 0 var(--pure);
+  }
+  .hero-tagline{
+    position:relative; z-index:1;
+    max-width:46ch; font-size:1.1rem; color:rgba(250,246,236,0.8);
+    margin:0 0 48px;
+  }
+  /* ---------- About ---------- */
+  #about{ background:var(--paper); color:var(--ink); border-bottom:none; }
+  #about .eyebrow{ background:var(--coral); color:var(--pure); }
+  .about-grid{
+    display:grid; grid-template-columns:0.85fr 1.15fr; gap:70px; align-items:start;
+  }
+  @media (max-width:800px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-portrait{
+    aspect-ratio:4/5; border-radius:2px; position:relative; overflow:hidden;
+    background:var(--paper-dim);
+    border:4px solid var(--ink);
+    box-shadow:10px 10px 0 var(--ink);
+  }
+  .about-portrait img{
+    width:100%; height:100%; object-fit:cover; object-position:center top;
+  }
+  .about-copy h2{
+    font-family:var(--serif); font-weight:700;
+    font-size:clamp(1.9rem, 3.4vw, 2.7rem);
+    margin:0 0 22px; line-height:1.1;
+  }
+  .about-copy p{ font-size:1.05rem; color:rgba(7,7,10,0.78); max-width:60ch; margin:0 0 18px; }
+  .fact-list{
+    margin-top:36px; display:grid; grid-template-columns:1fr 1fr; gap:20px 28px;
+    padding-top:28px; border-top:1px solid var(--line-soft);
+  }
+  @media (max-width:520px){ .fact-list{ grid-template-columns:1fr; } }
+  .fact{ display:flex; flex-direction:column; gap:4px; }
+  .fact-label{
+    font-family:var(--mono); font-size:0.66rem; text-transform:uppercase;
+    letter-spacing:0.08em; color:rgba(7,7,10,0.45);
+  }
+  .fact-value{ font-family:var(--sans); font-weight:500; font-size:0.98rem; }
+
+  /* ---------- Section headers ---------- */
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:20px; margin-bottom:56px; flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-family:var(--serif); font-weight:700;
+    font-size:clamp(2.2rem, 5vw, 3.8rem); margin:0; line-height:0.98;
+  }
+  .section-sub{
+    max-width:34ch; color:rgba(250,246,236,0.6); font-size:0.96rem; margin:0;
+  }
+  #about .section-sub{ color:rgba(7,7,10,0.6); }
+
+  .handle-chip{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:var(--mono); font-weight:500; font-size:0.8rem; letter-spacing:0.02em;
+    padding:10px 18px; border-radius:100px; border:2px solid var(--ink);
+    text-decoration:none; color:var(--ink); white-space:nowrap;
+    background:var(--accent);
+    box-shadow:4px 4px 0 var(--pure);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .handle-chip:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--pure); }
+  .handle-chip .dot-live{
+    width:7px; height:7px; border-radius:50%; background:var(--ink);
+  }
+
+  /* ---------- Writing ---------- */
+  #writing .eyebrow{ background:var(--coral); color:var(--pure); }
+  .post-list{ display:flex; flex-direction:column; }
+  .post-item{
+    border-top:2px solid var(--line); padding:28px 0;
+  }
+  .post-item:last-child{ border-bottom:2px solid var(--line); }
+  .post-row{
+    display:grid; grid-template-columns:64px 1fr 130px; gap:28px;
+    align-items:center; text-decoration:none; color:inherit; position:relative;
+    transition:padding-left .3s ease, background .3s ease;
+  }
+  .post-row:hover{ padding-left:20px; background:rgba(255,59,59,0.06); }
+  .post-row:hover .post-title{ color:var(--coral); }
+  .post-row::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:var(--coral); transform:scaleY(0); transform-origin:bottom;
+    transition:transform .3s ease;
+  }
+  .post-row:hover::before{ transform:scaleY(1); }
+  .post-index{
+    font-family:var(--mono); font-weight:600; font-size:0.78rem; color:var(--ink);
+    background:var(--pure); width:52px; height:52px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--ink); overflow:hidden; flex-shrink:0;
+  }
+  .post-title{
+    font-family:var(--serif); font-weight:700; font-size:clamp(1.2rem,2.2vw,1.6rem);
+    line-height:1.25; transition:color .25s ease;
+  }
+  .post-type{
+    display:inline-block; font-family:var(--mono); font-size:0.66rem;
+    text-transform:uppercase; letter-spacing:0.08em; color:var(--coral);
+    margin-bottom:6px;
+  }
+  .post-excerpt{ font-size:0.9rem; color:rgba(250,246,236,0.6); margin-top:8px; max-width:60ch; }
+  .post-meta{
+    font-family:var(--mono); font-size:0.7rem; letter-spacing:0.04em;
+    text-align:right; color:rgba(250,246,236,0.5); line-height:1.6;
+  }
+  .post-meta .post-cta{
+    display:inline-block; margin-top:8px; color:var(--paper);
+    border-bottom:1px solid var(--coral);
+  }
+  .post-picture{
+    margin:22px 0 0 92px; max-width:360px;
+    border-radius:2px; overflow:hidden;
+    border:3px solid var(--pure);
+    box-shadow:8px 8px 0 var(--coral);
+    aspect-ratio:3/4; background:var(--ink);
+  }
+  .post-picture img{ width:100%; height:100%; object-fit:cover; display:block; }
+  @media (max-width:700px){
+    .post-row{ grid-template-columns:1fr; gap:10px; }
+    .post-meta{ text-align:left; }
+    .post-picture{ margin-left:0; }
+  }
+
+  /* ---------- Design ---------- */
+  #design{ background:var(--ink-soft); }
+  #design .eyebrow{ background:var(--mustard); color:var(--ink); }
+  .design-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:34px 28px;
+  }
+  @media (max-width:900px){ .design-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .design-grid{ grid-template-columns:1fr; } }
+  .design-card{
+    border-radius:2px; overflow:visible; position:relative;
+    border:3px solid var(--pure);
+    box-shadow:8px 8px 0 var(--mustard);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .design-card:hover{ transform:translate(-4px,-4px); box-shadow:12px 12px 0 var(--mustard); }
+  .design-card .thumb{
+    aspect-ratio:4/5; position:relative; overflow:hidden;
+    background:var(--ink);
+  }
+  .design-card .thumb img{
+    width:100%; height:100%; object-fit:cover; object-position:top center;
+  }
+  .design-card .info{
+    padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px;
+    background:var(--ink); border-top:3px solid var(--pure);
+  }
+  .design-card .tag{
+    font-family:var(--mono); font-weight:500; font-size:0.64rem; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--mustard);
+  }
+  .design-card .title{ font-family:var(--sans); font-weight:700; font-size:1.02rem; color:var(--paper); }
+
+  .section-handle-row{ margin-top:18px; }
+
+  /* ---------- Photography ---------- */
+  #photography{ background:var(--ink-photo); }
+  #photography .eyebrow{ background:var(--teal); color:var(--pure); }
+  .photo-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:34px 28px;
+  }
+  @media (max-width:900px){ .photo-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .photo-grid{ grid-template-columns:1fr; } }
+  .photo-card{
+    border-radius:2px; overflow:visible; position:relative;
+    border:3px solid var(--pure);
+    box-shadow:8px 8px 0 var(--teal);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .photo-card:hover{ transform:translate(-4px,-4px); box-shadow:12px 12px 0 var(--teal); }
+  .photo-card .thumb{
+    aspect-ratio:4/5; position:relative; overflow:hidden;
+    background:var(--ink-photo);
+  }
+  .photo-card .thumb img{
+    width:100%; height:100%; object-fit:cover; object-position:center;
+  }
+  .photo-card .info{
+    padding:16px 18px 20px; display:flex; flex-direction:column; gap:6px;
+    background:var(--ink-photo); border-top:3px solid var(--pure);
+  }
+  .photo-card .title{ font-family:var(--sans); font-weight:700; font-size:1.02rem; color:var(--paper); }
+
+  /* ---------- Contact / footer ---------- */
+  #contact{
+    display:flex; flex-direction:column; align-items:flex-start;
+    border-bottom:none;
+  }
+  #contact .eyebrow{ background:var(--teal); color:var(--pure); }
+  #contact h2{
+    font-family:var(--serif); font-weight:800;
+    font-size:clamp(2.6rem, 7vw, 5.4rem); margin:0 0 32px; line-height:0.98;
+  }
+  .contact-links{
+    display:flex; gap:16px; flex-wrap:wrap; margin-bottom:70px;
+  }
+  .contact-links a{
+    font-family:var(--mono); font-weight:500; font-size:0.85rem; text-decoration:none;
+    padding:10px 18px; border:2px solid var(--pure); border-radius:100px;
+    transition:background .2s ease, color .2s ease, transform .2s ease;
+  }
+  .contact-links a:hover{ background:var(--coral); border-color:var(--coral); color:var(--ink); transform:translateY(-2px); }
+  .footer-row{
+    width:100%; display:flex; justify-content:space-between; flex-wrap:wrap;
+    gap:14px; padding-top:26px; border-top:2px solid var(--line);
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.04em;
+    color:rgba(250,246,236,0.5);
+  }
+</style>
+</head>
+<body>
+
+  <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+
+  <header class="topbar">
+    <div class="logo" id="logoMobile">—</div>
+    <nav id="mobileNav"></nav>
+  </header>
+
+  <nav class="sidenav" aria-label="Section navigation">
+    <div class="logo" id="logoDesktop">—</div>
+    <ul class="dots" id="sideDots"></ul>
+    <div class="social-mini" id="sideSocial"></div>
+  </nav>
+
+  <main>
+
+    <section id="hero">
+      <p class="hero-kicker" id="heroKicker">Portfolio</p>
+      <h1 class="hero-name" id="heroName">Your Name</h1>
+      <div class="hero-role">
+        <span>I make things as a</span>
+        <span class="word" id="roleWord">Writer</span>
+      </div>
+      <p class="hero-tagline" id="heroTagline"></p>
+    </section>
+
+    <section id="about">
+      <p class="eyebrow">About</p>
+      <div class="about-grid">
+        <div class="about-portrait" id="aboutPortrait"></div>
+        <div class="about-copy">
+          <h2 id="aboutHeading">A little about me</h2>
+          <div id="aboutBody"></div>
+          <div class="fact-list" id="factList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="writing">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Writing</p>
+          <h2>Blog &amp; essays</h2>
+          <p class="section-sub" id="writingSub"></p>
+        </div>
+      </div>
+      <div class="post-list" id="postList"></div>
+    </section>
+
+    <section id="design">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Design</p>
+          <h2>Social &amp; brand design</h2>
+          <p class="section-sub" id="designSub"></p>
+          <div class="section-handle-row" id="designHandle"></div>
+        </div>
+      </div>
+      <div class="design-grid" id="designGrid"></div>
+    </section>
+
+    <section id="photography">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Photography</p>
+          <h2>Frames &amp; stills</h2>
+          <p class="section-sub" id="photoSub"></p>
+          <div class="section-handle-row" id="photoHandle"></div>
+        </div>
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </section>
+
+    <section id="contact">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contactHeading">Let's make<br>something.</h2>
+      <div class="contact-links" id="contactLinks"></div>
+      <div class="footer-row">
+        <span id="footerLeft"></span>
+        <span>Built with care</span>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+/* ======================================================================
+   EDIT EVERYTHING HERE. This single object drives the whole site —
+   change the text/links below and the page updates automatically.
+
+   IMAGES: put your image files inside an "images" folder that sits
+   next to this HTML file. The filenames below already match the
+   files you uploaded:
+
+     images/profile.jpeg
+     images/design1.jpeg ... images/design6.jpeg
+     images/photography1.jpeg ... images/photography5.jpeg
+     images/research-book.jpg
+
+   Section by section:
+   - site: name + hero + footer basics
+   - about: your bio + quick facts + profile photo
+   - writing: your blog posts (add/remove objects freely)
+   - design: your social handle + design project cards + images
+   - photography: your social handle + photo cards + images
+   ====================================================================== */
+const CONFIG = {
+  site: {
+    name: "Anushka Narayan",
+    initials: "AN",
+    kicker: "Portfolio",
+    roles: ["Writer", "Designer", "Photographer"], // cycles in the hero
+    tagline: "I write, design, and photograph things I can't stop noticing. This is a running record of that work.",
+    email: "anushkaa.narayan@gmail.com",
+    location: "Based in Pune, India"
+  },
+
+  about: {
+    heading: "A little about me",
+    image: "images/profile.jpeg",
+    // Add as many paragraphs as you like — each string becomes its own paragraph.
+    bio: [
+      "I work where stories and visuals meet. From writing blogs and designing digital content to capturing everyday moments through photography, I'm drawn to ideas that communicate with both clarity and creativity. Consider this space a collection of everything I love creating."
+    ],
+    facts: [
+      { label: "Writing", value: "Blogs, Academic Publication, Content Writing" },
+      { label: "Design", value: "Social systems, brand kits" },
+      { label: "Photography", value: "Nature, portrait, travel" },
+      { label: "Tools", value: "WordPress, Premiere Pro, Canva" }
+    ]
+  },
+
+  writing: {
+    subhead: "Blog articles on my website and an academic research chapter published in a university book.",
+    posts: [
+      {
+        type: "Blog",
+        title: "Read My Blog",
+        excerpt: "Explore my writings, reflections, research insights, and thoughtful writing on media, culture, creativity, and personal growth.",
+        date: "Updated Monthly",
+        button: "Visit Website",
+        link: "https://unscriptedthoughts3.wordpress.com/"
+      },
+      {
+        type: "Research",
+        title: "Research Chapter Published in University Book",
+        excerpt: "My research paper was published in the university book 'The Now and The Next: Futuristic Reflections Through Interdisciplinary Perspectives by Student Scholars' as a chapter by D Y Patil International University, Pune. The chapter explores how patriarchal politics contributed to gender-based violence during the 2023 Manipur conflict, with a focus on the sexual assault cases. Using qualitative interviews and a case study approach, it explores the intersection of political conflict, women's safety, and societal responses to violence.",
+        date: "2025",
+        image: "images/research-book.jpg",
+        link: null
+      }
+    ]
+  },
+
+  design: {
+    subhead: "Selected social and brand design work. Click on handle to view profile.",
+    handle: { platform: "Instagram", handle: "@A_CUBE03", url: "https://www.instagram.com/a_cube03?igsh=MWtvaGpyYzhlbmRraQ==" },
+    projects: [
+      { title: "Carousel Series", tag: "Instagram · Carousel", image: "images/design1.jpeg" },
+      { title: "Videos", tag: "Instagram · Reels", image: "images/design2.jpeg" },
+      { title: "Social Media Aesthetic Post", tag: "Instagram", image: "images/design3.jpeg" },
+      { title: "Profile Grid", tag: "Instagram", image: "images/design4.jpeg" },
+      { title: "Profile Grid", tag: "Instagram", image: "images/design5.jpeg" },
+      { title: "Social Media Reach", tag: "Instagram · Monthly", image: "images/design6.jpeg" }
+    ]
+  },
+
+  photography: {
+    subhead: "Frames from nature, all around the world, and a few quiet ones. Click on handle to view profile.",
+    handle: { platform: "Instagram", handle: "@JUSTS.OMECLICKS", url: "https://www.instagram.com/justs.omeclicks?igsh=aWt4cHppdGRuNGU1" },
+    photos: [
+      { label: "Sunset by the beach", image: "images/photography1.jpeg" },
+      { label: "Taj Mahal — Agra", image: "images/photography2.jpeg" },
+      { label: "Nature in bloom", image: "images/photography3.jpeg" },
+      { label: "Eastern Great Egret", image: "images/photography4.jpeg" },
+      { label: "Bloody sunset", image: "images/photography5.jpeg" }
+    ]
+  },
+
+  contact: {
+    heading: "Let's make<br>something.",
+    links: [
+      { label: "Email", url: "mailto:anushkaa.narayan@gmail.com" },
+      { label: "LinkedIn", url: "https://www.linkedin.com/in/anushka-narayan-675b88219/" }
+    ]
+  }
+};
+/* =================== END OF EDITABLE CONFIG =================== */
+
+const rawAccent = { about:'--coral', hero:'--coral', writing:'--coral', design:'--mustard', photography:'--teal', contact:'--teal' };
+
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+// ---- Basic text injection ----
+document.getElementById('heroKicker').textContent = CONFIG.site.kicker;
+document.getElementById('heroName').textContent = CONFIG.site.name;
+document.getElementById('heroTagline').textContent = CONFIG.site.tagline;
+document.getElementById('logoDesktop').textContent = CONFIG.site.initials;
+document.getElementById('logoMobile').textContent = CONFIG.site.initials;
+document.getElementById('aboutHeading').textContent = CONFIG.about.heading;
+document.getElementById('writingSub').textContent = CONFIG.writing.subhead;
+document.getElementById('designSub').textContent = CONFIG.design.subhead;
+document.getElementById('photoSub').textContent = CONFIG.photography.subhead;
+document.getElementById('contactHeading').innerHTML = CONFIG.contact.heading;
+document.getElementById('footerLeft').textContent = `${CONFIG.site.name} — ${CONFIG.site.location}`;
+
+// About profile photo
+const aboutPortrait = document.getElementById('aboutPortrait');
+aboutPortrait.innerHTML = `<img src="${CONFIG.about.image}" alt="${CONFIG.site.name}">`;
+
+// About bio paragraphs
+const aboutBody = document.getElementById('aboutBody');
+CONFIG.about.bio.forEach(p => aboutBody.appendChild(el('p', null, p)));
+
+// Fact list
+const factList = document.getElementById('factList');
+CONFIG.about.facts.forEach(f => {
+  const item = el('div','fact');
+  item.appendChild(el('span','fact-label', f.label));
+  item.appendChild(el('span','fact-value', f.value));
+  factList.appendChild(item);
+});
+
+// Writing posts
+const postList = document.getElementById('postList');
+CONFIG.writing.posts.forEach((p, i) => {
+  const item = el('div','post-item');
+
+  const row = el(p.link ? 'a' : 'div','post-row');
+  if(p.link){ row.href = p.link; row.target = '_blank'; row.rel = 'noopener'; }
+
+  row.innerHTML = `
+    <span class="post-index">${String(i+1).padStart(2,'0')}</span>
+    <span>
+      <span class="post-type">${p.type || ''}</span><br>
+      <span class="post-title">${p.title}</span>
+      <div class="post-excerpt">${p.excerpt}</div>
+    </span>
+    <span class="post-meta">${p.date}${p.button ? `<br><span class="post-cta">${p.button} →</span>` : ''}</span>
+  `;
+  item.appendChild(row);
+
+  if(p.image){
+    const pic = el('div','post-picture');
+    pic.innerHTML = `<img src="${p.image}" alt="${p.title}">`;
+    item.appendChild(pic);
+  }
+
+  postList.appendChild(item);
+});
+
+// Design handle + grid
+const designHandle = document.getElementById('designHandle');
+designHandle.innerHTML = `<a class="handle-chip" href="${CONFIG.design.handle.url}" target="_blank" rel="noopener"><span class="dot-live"></span>${CONFIG.design.handle.platform} · ${CONFIG.design.handle.handle}</a>`;
+
+const designGrid = document.getElementById('designGrid');
+CONFIG.design.projects.forEach((proj) => {
+  const card = el('div','design-card');
+  card.innerHTML = `
+    <div class="thumb"><img src="${proj.image}" alt="${proj.title}"></div>
+    <div class="info">
+      <span class="tag">${proj.tag}</span>
+      <span class="title">${proj.title}</span>
+    </div>
+  `;
+  designGrid.appendChild(card);
+});
+
+// Photography handle + grid
+const photoHandle = document.getElementById('photoHandle');
+photoHandle.innerHTML = `<a class="handle-chip" href="${CONFIG.photography.handle.url}" target="_blank" rel="noopener"><span class="dot-live"></span>${CONFIG.photography.handle.platform} · ${CONFIG.photography.handle.handle}</a>`;
+
+const photoGrid = document.getElementById('photoGrid');
+CONFIG.photography.photos.forEach((ph) => {
+  const card = el('div','photo-card');
+  card.innerHTML = `
+    <div class="thumb"><img src="${ph.image}" alt="${ph.label}"></div>
+    <div class="info"><span class="title">${ph.label}</span></div>
+  `;
+  photoGrid.appendChild(card);
+});
+
+// Contact links
+const contactLinks = document.getElementById('contactLinks');
+CONFIG.contact.links.forEach(l => {
+  const a = el('a', null, l.label);
+  a.href = l.url;
+  a.target = l.url.startsWith('mailto') ? '_self' : '_blank';
+  a.rel = 'noopener';
+  contactLinks.appendChild(a);
+});
+
+// Sidebar dots + mobile nav (built from same section list)
+const sections = [
+  { id:'about', label:'About' },
+  { id:'writing', label:'Writing' },
+  { id:'design', label:'Design' },
+  { id:'photography', label:'Photo' },
+  { id:'contact', label:'Contact' }
+];
+const sideDots = document.getElementById('sideDots');
+const mobileNav = document.getElementById('mobileNav');
+sections.forEach(s => {
+  const li = el('li');
+  li.dataset.target = s.id;
+  li.innerHTML = `<button type="button"><span class="dot"></span>${s.label}</button>`;
+  li.querySelector('button').addEventListener('click', () => {
+    document.getElementById(s.id).scrollIntoView({ behavior:'smooth' });
+  });
+  sideDots.appendChild(li);
+
+  const a = el('a', null, s.label);
+  a.href = '#' + s.id;
+  a.dataset.target = s.id;
+  mobileNav.appendChild(a);
+});
+
+// Sidebar mini social (uses design + photography handles)
+const sideSocial = document.getElementById('sideSocial');
+[CONFIG.design.handle, CONFIG.photography.handle].forEach(h => {
+  const a = el('a', null, h.handle);
+  a.href = h.url; a.target = '_blank'; a.rel = 'noopener';
+  sideSocial.appendChild(a);
+});
+
+// ---- Hero role cycler ----
+const roleWordEl = document.getElementById('roleWord');
+const roleColors = ['--coral','--mustard','--teal'];
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(prefersReduced){
+  roleWordEl.textContent = CONFIG.site.roles.join(' / ');
+} else {
+  let ri = 0;
+  setInterval(() => {
+    ri = (ri + 1) % CONFIG.site.roles.length;
+    roleWordEl.style.opacity = 0;
+    setTimeout(() => {
+      roleWordEl.textContent = CONFIG.site.roles[ri];
+      const c = `var(${roleColors[ri % roleColors.length]})`;
+      roleWordEl.style.background = c;
+      roleWordEl.style.opacity = 1;
+    }, 250);
+  }, 2600);
+  roleWordEl.style.transition = 'opacity .25s ease, background .25s ease';
+}
+
+// ---- Scrollspy: active nav state + accent color ----
+const allSectionEls = ['hero', ...sections.map(s=>s.id)].map(id => document.getElementById(id));
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const id = entry.target.id;
+      const accentVar = rawAccent[id] || '--coral';
+      document.documentElement.style.setProperty('--accent', `var(${accentVar})`);
+
+      document.querySelectorAll('.sidenav .dots li').forEach(li => {
+        li.classList.toggle('active', li.dataset.target === id);
+      });
+      document.querySelectorAll('.topbar nav a').forEach(a => {
+        a.classList.toggle('active', a.dataset.target === id);
+      });
+    }
+  });
+}, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+allSectionEls.forEach(s => s && io.observe(s));
+
+// ---- Scroll progress fill ----
+const progressFill = document.getElementById('progressFill');
+function updateProgress(){
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  progressFill.style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress, { passive:true });
+updateProgress();
+</script>
+</body>
+</html>
