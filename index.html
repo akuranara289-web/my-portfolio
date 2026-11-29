@@ -328,7 +328,32 @@
     .post-meta{ text-align:left; }
     .post-picture{ margin-left:0; }
   }
+  /* ---------- Research pictures side by side ---------- */
+  .post-pictures{ display:flex; gap:32px; flex-wrap:wrap; margin:22px 0 0 92px; }
+  .post-pictures .post-picture{ margin:0; width:260px; max-width:100%; }
+  @media (max-width:700px){ .post-pictures{ margin-left:0; } }
 
+  /* ---------- Projects ---------- */
+  #projects{ background:#0D0D12; }
+  #projects .eyebrow{ background:var(--coral); color:var(--pure); }
+  .project-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:34px 28px; }
+  .project-card{
+    border:3px solid var(--pure); box-shadow:8px 8px 0 var(--coral);
+    background:var(--ink); padding:26px 24px 28px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .project-card .pimg{ aspect-ratio:16/10; overflow:hidden; border:2px solid var(--pure); margin-bottom:6px; }
+  .project-card .pimg img{ width:100%; height:100%; object-fit:cover; }
+  .project-card .tag{ font-family:var(--mono); font-size:0.66rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--coral); }
+  .project-card .title{ font-family:var(--serif); font-weight:700; font-size:1.4rem; line-height:1.2; }
+  .project-card .role{ font-family:var(--mono); font-size:0.74rem; color:var(--paper); }
+  .project-card .excerpt{ font-size:0.92rem; color:rgba(250,246,236,0.65); margin:0; }
+  .project-card .meta{ font-family:var(--mono); font-size:0.7rem; color:rgba(250,246,236,0.5); }
+  .project-card .cta{ align-self:flex-start; margin-top:6px; font-family:var(--mono); font-size:0.78rem; text-decoration:none; color:var(--paper); border-bottom:1px solid var(--coral); }
+  .project-card.soon{
+    border-style:dashed; box-shadow:none; align-items:center; justify-content:center;
+    text-align:center; min-height:240px; color:rgba(250,246,236,0.6);
+  }
   /* ---------- Design ---------- */
   #design{ background:var(--ink-soft); }
   #design .eyebrow{ background:var(--mustard); color:var(--ink); }
@@ -467,7 +492,18 @@
       </div>
       <div class="post-list" id="postList"></div>
     </section>
-
+    
+    <section id="projects">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Projects</p>
+          <h2>Selected projects</h2>
+          <p class="section-sub" id="projectsSub"></p>
+        </div>
+      </div>
+      <div class="project-grid" id="projectGrid"></div>
+    </section>
+    
     <section id="design">
       <div class="section-head">
         <div>
@@ -629,7 +665,7 @@ const CONFIG = {
 };
 /* =================== END OF EDITABLE CONFIG =================== */
 
-const rawAccent = { about:'--coral', hero:'--coral', writing:'--coral', design:'--mustard', photography:'--teal', contact:'--teal' };
+const rawAccent = { about:'--coral', hero:'--coral', writing:'--coral', projects:'--coral', design:'--mustard', photography:'--teal', contact:'--teal' };
 
 function el(tag, cls, html){
   const e = document.createElement(tag);
@@ -670,14 +706,28 @@ CONFIG.about.facts.forEach(f => {
 
 // Writing posts
 const postList = document.getElementById('postList');
-CONFIG.writing.posts.forEach((p, i) => {
-  const item = el('div','post-item');
+let postNum = 0;
+CONFIG.writing.posts.forEach((p) => {
+  // Image-only entry: place the picture beside the previous one
+  if(!p.title && p.image){
+    const lastItem = postList.lastElementChild;
+    if(lastItem){
+      let wrap = lastItem.querySelector('.post-pictures');
+      if(!wrap){ wrap = el('div','post-pictures'); lastItem.appendChild(wrap); }
+      const pic = el('div','post-picture');
+      pic.innerHTML = `<img src="${p.image}" alt="Research book">`;
+      wrap.appendChild(pic);
+    }
+    return;
+  }
 
+  postNum++;
+  const item = el('div','post-item');
   const row = el(p.link ? 'a' : 'div','post-row');
   if(p.link){ row.href = p.link; row.target = '_blank'; row.rel = 'noopener'; }
 
   row.innerHTML = `
-    <span class="post-index">${String(i+1).padStart(2,'0')}</span>
+    <span class="post-index">${String(postNum).padStart(2,'0')}</span>
     <span>
       <span class="post-type">${p.type || ''}</span><br>
       <span class="post-title">${p.title}</span>
@@ -688,12 +738,35 @@ CONFIG.writing.posts.forEach((p, i) => {
   item.appendChild(row);
 
   if(p.image){
+    const wrap = el('div','post-pictures');
     const pic = el('div','post-picture');
     pic.innerHTML = `<img src="${p.image}" alt="${p.title}">`;
-    item.appendChild(pic);
+    wrap.appendChild(pic);
+    item.appendChild(wrap);
   }
-
   postList.appendChild(item);
+});
+
+// Projects
+document.getElementById('projectsSub').textContent = CONFIG.projects.subhead;
+const projectGrid = document.getElementById('projectGrid');
+CONFIG.projects.items.forEach((p) => {
+  const soon = !p.excerpt;
+  const card = el('div', 'project-card' + (soon ? ' soon' : ''));
+  if(soon){
+    card.innerHTML = `<span class="title">${p.title}</span><span class="tag">More to come</span>`;
+  } else {
+    card.innerHTML = `
+      ${p.image ? `<div class="pimg"><img src="${p.image}" alt="${p.title}"></div>` : ''}
+      <span class="tag">${p.tag || ''}</span>
+      <span class="title">${p.title}</span>
+      ${p.role ? `<span class="role">Role: ${p.role}</span>` : ''}
+      <p class="excerpt">${p.excerpt}</p>
+      <span class="meta">${p.date || ''}</span>
+      ${p.link ? `<a class="cta" href="${p.link}" target="_blank" rel="noopener">${p.button || 'View'} →</a>` : ''}
+    `;
+  }
+  projectGrid.appendChild(card);
 });
 
 // Design handle + grid
@@ -741,6 +814,7 @@ CONFIG.contact.links.forEach(l => {
 const sections = [
   { id:'about', label:'About' },
   { id:'writing', label:'Writing' },
+  { id:'projects', label:'Projects' },
   { id:'design', label:'Design' },
   { id:'photography', label:'Photo' },
   { id:'contact', label:'Contact' }
